@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IVI Schedule Manager — Администрирование расписания</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Main App Screen -->
+    <div id="main-screen" class="screen active">
+      <header>
+        <h1 data-i18n="header.title">IVI Schedule Manager</h1>
+        <div class="header-actions">
+          <button id="lang-toggle" class="btn btn-secondary" style="min-width:40px">KZ</button>
+        </div>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="import" data-i18n="tab.import">Импорт DOCX</button>
+        <button class="tab-btn" data-tab="review" data-i18n="tab.review">Проверка</button>
+        <button class="tab-btn" data-tab="export" data-i18n="tab.export">Экспорт XLSX</button>
+      </nav>
+
+      <!-- Import Tab -->
+      <div id="tab-import" class="tab-content active">
+        <div class="card">
+          <h2 data-i18n="import.title">Загрузка документа</h2>
+          <div class="form-group">
+            <label for="docx-file" data-i18n="import.file">Выберите DOCX файл расписания</label>
+            <input type="file" id="docx-file" accept=".docx" required>
+          </div>
+          <button id="parse-btn" class="btn btn-primary" data-i18n="import.parse">Разобрать документ</button>
+          <div id="parse-status" class="status-msg"></div>
+        </div>
+
+        <div id="parse-progress" class="status-msg info" style="display:none"></div>
+      </div>
+
+      <!-- Review Tab -->
+      <div id="tab-review" class="tab-content">
+        <div id="review-empty" class="empty-state" style="display:none">
+          <p data-i18n="empty.state">Загрузите документ DOCX, чтобы начать обработку расписания</p>
+        </div>
+        <div id="review-content" style="display:none">
+        <div class="card">
+          <h2 data-i18n="stats.title">Статистика импорта</h2>
+          <div id="import-stats" class="stats-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="filter.title">Фильтры</h2>
+          <div class="filter-row">
+            <select id="filter-group"><option value="" data-i18n="filter.allGroups">Все группы</option></select>
+                         <select id="filter-shift"><option value="" data-i18n="filter.allShifts">Все смены</option><option value="1" data-i18n="stats.shift1">1 смена</option><option value="2" data-i18n="stats.shift2">2 смена</option></select>
+            <select id="filter-pair"><option value="" data-i18n="filter.allPairs">Все пары</option></select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="table.title">Таблица занятий</h2>
+          <div class="table-wrapper">
+            <table id="lessons-table">
+              <thead>
+                <tr>
+                  <th data-i18n="table.day">День</th>
+                  <th data-i18n="table.shift">Смена</th>
+                  <th data-i18n="table.pair">Пара</th>
+                  <th data-i18n="table.time">Время</th>
+                  <th data-i18n="table.group">Группа</th>
+                  <th data-i18n="table.subject">Предмет</th>
+                  <th data-i18n="table.room">Аудитория</th>
+                  <th data-i18n="table.online">Онлайн</th>
+                  <th data-i18n="table.actions">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="lessons-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="warnings.title">Ошибки и предупреждения</h2>
+          <ul id="warnings-list" class="warnings-list"></ul>
+        </div>
+        </div>
+      </div>
+
+      <!-- Export Tab -->
+      <div id="tab-export" class="tab-content">
+        <div id="export-empty" class="empty-state" style="display:none">
+          <p data-i18n="empty.state">Загрузите документ DOCX, чтобы начать обработку расписания</p>
+        </div>
+        <div id="export-content" style="display:none">
+        <div class="card">
+          <h2 data-i18n="export.title">Экспорт в Excel</h2>
+          <p data-i18n="export.desc">Скачайте расписание в формате XLSX для работы в Excel.</p>
+          <div class="form-group">
+            <label for="export-filename" data-i18n="export.filename">Имя файла</label>
+            <input type="text" id="export-filename" placeholder="schedule.xlsx" value="schedule.xlsx">
+          </div>
+          <button id="export-btn" class="btn btn-success" data-i18n="export.button">Скачать XLSX</button>
+          <div id="export-status" class="status-msg"></div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="export.preview">Предпросмотр Excel</h2>
+          <div class="table-wrapper">
+            <table id="excel-preview-table">
+              <thead>
+                <tr>
+                  <th data-i18n="excel.date">Дата</th>
+                  <th data-i18n="excel.week">Неделя</th>
+                  <th data-i18n="excel.shift">Смена</th>
+                  <th data-i18n="excel.day">День недели</th>
+                  <th data-i18n="excel.pair">Номер пары</th>
+                  <th data-i18n="excel.time">Время пары</th>
+                  <th data-i18n="excel.room">Аудитория</th>
+                  <th data-i18n="excel.subject">Предмет</th>
+                  <th data-i18n="excel.group">Группа</th>
+                  <th data-i18n="excel.online">Тип занятия</th>
+                </tr>
+              </thead>
+              <tbody id="excel-preview-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <h3 data-i18n="edit.title">Редактирование занятия</h3>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id">
+        <div class="form-group">
+          <label data-i18n="edit.day">День</label>
+          <select id="edit-day">
+            <option value="1" data-i18n="day.full.1">Понедельник</option>
+            <option value="2" data-i18n="day.full.2">Вторник</option>
+            <option value="3" data-i18n="day.full.3">Среда</option>
+            <option value="4" data-i18n="day.full.4">Четверг</option>
+            <option value="5" data-i18n="day.full.5">Пятница</option>
+            <option value="6" data-i18n="day.full.6">Суббота</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="edit.shift">Смена</label>
+          <select id="edit-shift">
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="edit.pair">Пара</label>
+          <input type="number" id="edit-pair" min="1" max="4">
+        </div>
+        <div class="form-group">
+          <label data-i18n="edit.start">Начало (минуты)</label>
+          <input type="number" id="edit-start">
+        </div>
+        <div class="form-group">
+          <label data-i18n="edit.end">Конец (минуты)</label>
+          <input type="number" id="edit-end">
+        </div>
+        <div class="form-group">
+          <label data-i18n="edit.group">Группа</label>
+          <input type="text" id="edit-group">
+        </div>
+        <div class="form-group">
+          <label data-i18n="edit.subject">Предмет</label>
+          <input type="text" id="edit-subject">
+        </div>
+        <div class="form-group">
+          <label data-i18n="edit.room">Аудитория</label>
+          <input type="text" id="edit-room">
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="edit-online"> <span data-i18n="edit.online">Онлайн</span></label>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" data-i18n="edit.save">Сохранить</button>
+          <button type="button" id="edit-cancel" class="btn btn-secondary" data-i18n="edit.cancel">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SheetJS for XLSX generation -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- JSZip for reading DOCX packages in the browser -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <!-- App -->
+  <script type="module" src="js/app.js"></script>
+  <div style="position:fixed;bottom:2px;right:4px;font-size:9px;opacity:0.06;color:#A98F97;pointer-events:none;user-select:none;z-index:1">YUI</div>
+</body>
+</html>

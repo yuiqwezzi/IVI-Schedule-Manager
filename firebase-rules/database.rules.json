@@ -1,0 +1,24 @@
+﻿{
+  "rules": {
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": false
+      }
+    },
+    "schedule": {
+      "activeVersion": {
+        ".read": true,
+        ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin' && root.child('admins').child(auth.uid).child('active').val() == true",
+        ".validate": "newData.isString()"
+      },
+      "versions": {
+        "$version": {
+          ".read": "data.child('state').val() == 'published' || (auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin' && root.child('admins').child(auth.uid).child('active').val() == true)",
+          ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin' && root.child('admins').child(auth.uid).child('active').val() == true",
+          ".validate": "newData.hasChildren(['id', 'version', 'uploadedAt', 'state', 'week', 'entryCount', 'groups', 'subjects', 'lessonsByGroup']) && !newData.child('teacher').exists()"
+        }
+      }
+    }
+  }
+}
